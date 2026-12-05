@@ -1,0 +1,11 @@
+services:
+  roadbook:
+    image: roadbook:1.0
+    container_name: roadbook
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      ROADBOOK_BOOKS: "/storage/路书"
+    volumes:
+      - /vol1/1000/路书:/storage/路书

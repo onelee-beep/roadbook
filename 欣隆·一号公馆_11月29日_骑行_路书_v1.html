@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>欣隆·一号公馆 11月29日 骑行 · 路书</title>
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=KTZBZ-ZV566-66VSM-MQTT4-UOBJ3-KPFD4"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1f2733; --sub:#5b6675; --line:#e6e9ef;
+    --brand:#1f7ae0; --brand2:#0a4d8c; --ok:#1c9d5b; --est:#d98a00; --soft:#eef4fc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;font-size:15px}
+  header{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff;padding:26px 20px}
+  header h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px}
+  header p{margin:0;opacity:.92;font-size:13.5px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat .k{font-size:12px;color:var(--sub)}
+  .stat .v{font-size:20px;font-weight:700;color:var(--brand2);margin-top:3px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px;margin:16px 0}
+  section>h2{margin:0 0 12px;font-size:18px;color:var(--brand2);border-left:4px solid var(--brand);padding-left:10px}
+  .daybar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .daybar button{border:1px solid var(--line);background:#fff;color:var(--sub);padding:7px 13px;
+    border-radius:20px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s}
+  .daybar button:hover{border-color:var(--brand)}
+  .daybar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  #map{height:460px;width:100%;border-radius:12px;border:1px solid var(--line)}
+  .mapwrap{position:relative;border-radius:12px}
+  #compat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:900;display:none}
+  .diag{font-size:12px;color:var(--sub);margin-top:6px}
+  .segbox{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13.5px}
+  .segbox h4{margin:0 0 8px;font-size:14px;color:var(--brand2)}
+  .segrow{display:flex;flex-wrap:wrap;gap:6px 18px;padding:5px 0;border-bottom:1px dashed #d7e3f3}
+  .segrow:last-child{border-bottom:0}
+  .segrow .nm{font-weight:600;min-width:160px}
+  .segrow .mt{color:var(--sub)}
+  .day{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+  .day .dh{background:var(--soft);padding:11px 16px;font-weight:700;color:var(--brand2);display:flex;
+    justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  .day .dh .meta{font-weight:500;font-size:12.5px;color:var(--sub)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+  th{background:#f2f6fc;color:var(--brand2);font-weight:600;white-space:nowrap}
+  .note{font-size:13px;color:var(--sub);padding:8px 16px 14px}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+  ul.tight{margin:6px 0;padding-left:22px}
+  ul.tight li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>欣隆·一号公馆 11月29日 骑行 · 路书</h1>
+  <p>2026-11-29 · 骑行 · 1 天 · 5 站 · 轨迹真线 · 单文件离线路书</p>
+</header>
+<div class="wrap">
+  <div class="cards">
+    <div class="stat"><div class="k">总里程（轨迹实测）</div><div class="v">3.42 km</div></div>
+    <div class="stat"><div class="k">总时长</div><div class="v">0时10分</div></div>
+    <div class="stat"><div class="k">日期</div><div class="v">2026-11-29</div></div>
+    <div class="stat"><div class="k">方式</div><div class="v">骑行</div></div>
+    <div class="stat"><div class="k">站点</div><div class="v">5 站</div></div>
+    <div class="stat"><div class="k">海拔区间</div><div class="v">7–30m</div></div>
+  </div>
+
+  <section>
+    <h2>真地图 · 轨迹路线（按天切换）</h2>
+    <div class="daybar" id="daybar"></div>
+    <div class="mapwrap">
+      <div id="map"></div>
+      <svg id="compat"></svg>
+    </div>
+    <div class="diag" id="diag"></div>
+    <div class="segbox" id="segbox"><h4>路段信息</h4><div id="seglines">点击上方「全程」或某一天查看分段里程/用时。</div></div>
+    <div class="note">轨迹线来自 GPX 原始记录（WGS-84 已转 GCJ-02 与底图对齐）；站点由「停留簇检测」自动识别，短途自动降级为起点/拐点/终点。地名与备注可在下方时间轴处补记。</div>
+  </section>
+
+  <section id="daySections"><h2>行程时间轴</h2></section>
+
+  <footer>gpx2roadbook 生成 · 单文件离线路书 · roadbook 产品线</footer>
+</div>
+
+<script>
+const DATA = {"waypoints": [{"id": 0, "name": "起点", "lat": 30.522697, "lng": 114.219397, "day": 1, "note": "19:00 出发"}, {"id": 1, "name": "途经点1", "lat": 30.516642, "lng": 114.23697, "day": 1, "note": "19:06 经过 · 转向明显"}, {"id": 2, "name": "途经点2", "lat": 30.509458, "lng": 114.232056, "day": 1, "note": "19:08 经过 · 转向明显"}, {"id": 3, "name": "途经点3", "lat": 30.508162, "lng": 114.234737, "day": 1, "note": "19:09 经过 · 转向明显"}, {"id": 4, "name": "终点", "lat": 30.507513, "lng": 114.234033, "day": 1, "note": "19:10 到达"}], "segments": [{"a": 0, "b": 1, "day": 1, "km": 2.1, "min": 5}, {"a": 1, "b": 2, "day": 1, "km": 0.9, "min": 2}, {"a": 2, "b": 3, "day": 1, "km": 0.3, "min": 0}, {"a": 3, "b": 4, "day": 1, "km": 0.1, "min": 1}], "dayMarkers": {"1": [0, 1, 2, 3, 4]}, "daySegments": {"1": [0, 1, 2, 3]}, "ROUTE_LINES": [{"i": 0, "km": 2.1, "min": 5, "pts": [[30.522697, 114.219397], [30.522745, 114.219427], [30.522793, 114.219448], [30.522852, 114.219492], [30.522921, 114.21951], [30.523044, 114.219611], [30.523101, 114.21963], [30.523162, 114.21964], [30.523237, 114.219652], [30.523313, 114.219667], [30.523382, 114.219701], [30.523461, 114.219735], [30.523545, 114.21977], [30.523591, 114.219788], [30.523634, 114.219811], [30.523709, 114.219853], [30.523787, 114.21989], [30.523867, 114.219927], [30.523916, 114.219954], [30.523962, 114.219967], [30.524011, 114.219989], [30.524084, 114.220025], [30.524158, 114.22005], [30.52423, 114.220095], [30.524294, 114.220136], [30.524354, 114.220191], [30.5244, 114.220249], [30.524428, 114.220315], [30.524428, 114.220383], [30.524419, 114.220441], [30.524375, 114.220505], [30.524327, 114.220562], [30.524281, 114.220634], [30.524231, 114.22071], [30.524193, 114.220793], [30.524143, 114.220881], [30.524116, 114.220924], [30.524063, 114.220998], [30.524009, 114.221072], [30.523981, 114.221115], [30.523925, 114.221199], [30.523894, 114.221246], [30.523862, 114.221293], [30.523828, 114.221348], [30.52378, 114.22141], [30.52373, 114.221476], [30.523686, 114.221541], [30.52364, 114.221616], [30.523597, 114.221689], [30.523554, 114.221766], [30.523508, 114.221846], [30.523465, 114.221931], [30.523417, 114.22202], [30.523365, 114.222108], [30.523309, 114.222191], [30.523274, 114.222299], [30.523226, 114.222376], [30.523185, 114.222467], [30.523153, 114.222546], [30.52312, 114.222625], [30.523093, 114.222677], [30.523066, 114.222733], [30.523025, 114.222824], [30.522998, 114.222879], [30.522805, 114.223224], [30.522753, 114.223263], [30.522723, 114.223326], [30.52269, 114.223391], [30.522676, 114.223462], [30.522646, 114.223531], [30.522617, 114.223597], [30.522588, 114.223662], [30.52256, 114.223727], [30.522534, 114.223789], [30.522509, 114.223855], [30.522454, 114.223911], [30.522428, 114.223983], [30.522404, 114.22405], [30.522381, 114.224115], [30.522362, 114.224181], [30.522339, 114.224248], [30.522315, 114.224318], [30.522291, 114.224392], [30.522269, 114.224464], [30.522253, 114.224524], [30.522233, 114.22459], [30.522208, 114.224667], [30.522187, 114.224746], [30.522164, 114.224826], [30.522143, 114.224903], [30.522124, 114.224986], [30.522104, 114.225067], [30.522081, 114.225152], [30.522063, 114.225236], [30.522047, 114.225315], [30.522033, 114.225395], [30.522026, 114.225472], [30.522018, 114.225548], [30.522008, 114.225624], [30.522, 114.225699], [30.521988, 114.225774], [30.52198, 114.225844], [30.521966, 114.225915], [30.521955, 114.225984], [30.521943, 114.226054], [30.521936, 114.226124], [30.521928, 114.226197], [30.52192, 114.226264], [30.521932, 114.226333], [30.521907, 114.226396], [30.521902, 114.226461], [30.521893, 114.226519], [30.52188, 114.226582], [30.521864, 114.226647], [30.521861, 114.226711], [30.521848, 114.226772], [30.521835, 114.226863], [30.521818, 114.226925], [30.521793, 114.226976], [30.521766, 114.227026], [30.521733, 114.227082], [30.52172, 114.227133], [30.5217, 114.227187], [30.521676, 114.227246], [30.521655, 114.227294], [30.521644, 114.227377], [30.521615, 114.227466], [30.521576, 114.22756], [30.521554, 114.227608], [30.521535, 114.227657], [30.521517, 114.227709], [30.521499, 114.227764], [30.521476, 114.227821], [30.521456, 114.227878], [30.521458, 114.227947], [30.521436, 114.228003], [30.521414, 114.22806], [30.521393, 114.228115], [30.52137, 114.228172], [30.521349, 114.228227], [30.521327, 114.228281], [30.521301, 114.228339], [30.521277, 114.228393], [30.521251, 114.228448], [30.521226, 114.228501], [30.521199, 114.228558], [30.521172, 114.22861], [30.521143, 114.228666], [30.521116, 114.22872], [30.521088, 114.228774], [30.521058, 114.228833], [30.52103, 114.228887], [30.521001, 114.228945], [30.520973, 114.229], [30.520944, 114.229056], [30.520916, 114.229112], [30.520887, 114.229169], [30.520858, 114.229225], [30.52083, 114.22928], [30.520801, 114.229336], [30.520771, 114.229396], [30.520742, 114.229454], [30.520706, 114.22951], [30.520678, 114.229569], [30.520645, 114.229627], [30.520625, 114.229689], [30.520602, 114.229746], [30.520568, 114.229801], [30.520538, 114.22986], [30.520512, 114.229919], [30.520481, 114.229976], [30.520452, 114.230033], [30.52042, 114.230091], [30.520389, 114.230151], [30.520358, 114.230209], [30.520324, 114.230269], [30.52029, 114.230331], [30.52026, 114.230391], [30.520227, 114.230452], [30.52019, 114.23051], [30.520157, 114.230568], [30.520126, 114.230634], [30.52009, 114.230702], [30.520055, 114.230767], [30.520023, 114.230832], [30.519989, 114.230897], [30.519958, 114.230962], [30.519923, 114.231026], [30.519904, 114.231099], [30.519872, 114.231163], [30.519839, 114.231227], [30.519808, 114.231288], [30.519776, 114.23135], [30.519747, 114.231408], [30.519717, 114.231464], [30.519689, 114.231518], [30.519663, 114.23157], [30.519635, 114.231624], [30.519606, 114.231681], [30.519578, 114.231737], [30.519549, 114.231792], [30.519521, 114.231848], [30.519494, 114.231901], [30.519466, 114.231955], [30.519438, 114.23201], [30.519409, 114.232067], [30.519381, 114.232122], [30.519354, 114.232178], [30.519326, 114.232232], [30.519298, 114.232288], [30.51927, 114.232345], [30.519242, 114.232402], [30.519212, 114.232459], [30.519183, 114.232516], [30.519155, 114.232571], [30.519127, 114.232627], [30.519098, 114.232683], [30.519069, 114.232737], [30.519039, 114.232791], [30.519009, 114.232848], [30.518979, 114.232903], [30.518938, 114.23296], [30.518902, 114.233013], [30.518872, 114.233067], [30.518839, 114.233123], [30.518805, 114.23318], [30.518772, 114.233237], [30.518739, 114.233297], [30.518707, 114.233357], [30.518674, 114.233417], [30.518638, 114.23348], [30.518604, 114.233542], [30.518571, 114.233605], [30.518535, 114.233669], [30.518488, 114.233724], [30.518455, 114.23379], [30.518419, 114.233855], [30.518382, 114.233919], [30.518347, 114.233983], [30.51831, 114.234046], [30.518287, 114.234117], [30.518252, 114.234181], [30.518217, 114.23424], [30.518183, 114.234299], [30.51815, 114.234356], [30.518116, 114.234416], [30.518082, 114.234475], [30.518047, 114.234533], [30.518015, 114.234589], [30.517982, 114.234646], [30.517947, 114.234701], [30.517915, 114.234758], [30.517882, 114.234815], [30.517849, 114.234873], [30.517817, 114.234929], [30.517784, 114.234988], [30.51775, 114.235046], [30.517716, 114.235106], [30.517683, 114.235165], [30.517648, 114.235226], [30.517613, 114.235287], [30.517578, 114.235349], [30.517542, 114.235413], [30.517507, 114.235475], [30.517471, 114.235536], [30.517435, 114.235598], [30.517399, 114.235661], [30.517364, 114.235723], [30.517327, 114.235789], [30.517289, 114.235854], [30.517252, 114.235919], [30.517215, 114.235985], [30.517177, 114.236052], [30.517139, 114.236118], [30.517101, 114.236183], [30.517062, 114.236251], [30.517023, 114.23632], [30.516984, 114.236388], [30.516932, 114.236445], [30.516895, 114.236512], [30.516859, 114.236576], [30.516823, 114.23664], [30.51679, 114.236702], [30.516758, 114.236763], [30.516724, 114.236819], [30.516685, 114.236867], [30.516669, 114.236925], [30.516642, 114.23697]]}, {"i": 1, "km": 0.9, "min": 2, "pts": [[30.516642, 114.23697], [30.516544, 114.236945], [30.516493, 114.236944], [30.516442, 114.236927], [30.516397, 114.236905], [30.516352, 114.236878], [30.516305, 114.236848], [30.516259, 114.236818], [30.516211, 114.236788], [30.516165, 114.236757], [30.516116, 114.236723], [30.516064, 114.236689], [30.516014, 114.23666], [30.515963, 114.236631], [30.515912, 114.236597], [30.515864, 114.236559], [30.515814, 114.236523], [30.515766, 114.236489], [30.51572, 114.236451], [30.515672, 114.236416], [30.515625, 114.236379], [30.515578, 114.236346], [30.515529, 114.236311], [30.515485, 114.236277], [30.515443, 114.236238], [30.515402, 114.236204], [30.51536, 114.236172], [30.515322, 114.236142], [30.515281, 114.236112], [30.515241, 114.236083], [30.515203, 114.236053], [30.515161, 114.236023], [30.515121, 114.235995], [30.515083, 114.235965], [30.515042, 114.235939], [30.51497, 114.23588], [30.514906, 114.235823], [30.514845, 114.235775], [30.514769, 114.235737], [30.514725, 114.235714], [30.51468, 114.23569], [30.514632, 114.235668], [30.514583, 114.235644], [30.514534, 114.235615], [30.514484, 114.235583], [30.514437, 114.235553], [30.514388, 114.235522], [30.514339, 114.23549], [30.514289, 114.235458], [30.514238, 114.235425], [30.514187, 114.23539], [30.514137, 114.235355], [30.514086, 114.235319], [30.514036, 114.235281], [30.513988, 114.235239], [30.513939, 114.235198], [30.513885, 114.235161], [30.513831, 114.235125], [30.513779, 114.235091], [30.513728, 114.23506], [30.513678, 114.235022], [30.51363, 114.234984], [30.513583, 114.234949], [30.513537, 114.234915], [30.513492, 114.234881], [30.513447, 114.23485], [30.513403, 114.234819], [30.51336, 114.234791], [30.513319, 114.234761], [30.513279, 114.234733], [30.51324, 114.234702], [30.513168, 114.234648], [30.513101, 114.2346], [30.513041, 114.234548], [30.512975, 114.234497], [30.512906, 114.234443], [30.512857, 114.234423], [30.512809, 114.234401], [30.512769, 114.234362], [30.512728, 114.234328], [30.512683, 114.234304], [30.512639, 114.234278], [30.512594, 114.234253], [30.512548, 114.234223], [30.512502, 114.234188], [30.512455, 114.234154], [30.512407, 114.234122], [30.512359, 114.234086], [30.512311, 114.234051], [30.512264, 114.234015], [30.512216, 114.233982], [30.512167, 114.233949], [30.51212, 114.233916], [30.512072, 114.233881], [30.512023, 114.233851], [30.511974, 114.233818], [30.511925, 114.233784], [30.511879, 114.233745], [30.51183, 114.233707], [30.511782, 114.233671], [30.511736, 114.233637], [30.511694, 114.233603], [30.511651, 114.233574], [30.511604, 114.233542], [30.511559, 114.233511], [30.511515, 114.233477], [30.511469, 114.233443], [30.511422, 114.233409], [30.511374, 114.233376], [30.511324, 114.233345], [30.511277, 114.233312], [30.511228, 114.233278], [30.511178, 114.233244], [30.511129, 114.233209], [30.511082, 114.233176], [30.511036, 114.233143], [30.510985, 114.233113], [30.510935, 114.233083], [30.510886, 114.233049], [30.510837, 114.233014], [30.510787, 114.232977], [30.510731, 114.232939], [30.510674, 114.232899], [30.510616, 114.23286], [30.510558, 114.232821], [30.510501, 114.232784], [30.510442, 114.232749], [30.510385, 114.232711], [30.51033, 114.232673], [30.510274, 114.232631], [30.510217, 114.23259], [30.510159, 114.232549], [30.510103, 114.232512], [30.510046, 114.232476], [30.509987, 114.232438], [30.509933, 114.232402], [30.509879, 114.232367], [30.509822, 114.232329], [30.509764, 114.232295], [30.509709, 114.23226], [30.509658, 114.232223], [30.509606, 114.232188], [30.509557, 114.232151], [30.509515, 114.23211], [30.509458, 114.232056]]}, {"i": 2, "km": 0.3, "min": 0, "pts": [[30.509458, 114.232056], [30.509413, 114.232094], [30.50946, 114.232256], [30.509415, 114.232342], [30.50939, 114.23239], [30.509364, 114.23244], [30.509322, 114.232485], [30.509294, 114.232541], [30.509263, 114.232599], [30.509246, 114.232669], [30.509213, 114.232732], [30.50918, 114.232797], [30.509146, 114.232863], [30.509112, 114.232929], [30.509077, 114.232998], [30.509041, 114.233067], [30.509006, 114.233135], [30.508971, 114.233203], [30.508921, 114.233261], [30.508887, 114.233332], [30.50885, 114.233403], [30.508815, 114.233472], [30.508778, 114.233541], [30.50874, 114.233608], [30.508704, 114.233678], [30.508671, 114.233748], [30.508637, 114.233816], [30.508603, 114.233884], [30.508568, 114.233953], [30.508535, 114.234019], [30.508503, 114.234083], [30.508469, 114.234142], [30.508436, 114.234198], [30.508405, 114.234254], [30.508376, 114.234311], [30.508347, 114.234367], [30.508319, 114.234422], [30.508293, 114.234476], [30.508267, 114.234526], [30.508241, 114.234574], [30.508211, 114.23462], [30.508197, 114.234671], [30.508162, 114.234737]]}, {"i": 3, "km": 0.1, "min": 1, "pts": [[30.508162, 114.234737], [30.508003, 114.234662], [30.507934, 114.23461], [30.507896, 114.23458], [30.507852, 114.234554], [30.507807, 114.234528], [30.507761, 114.234501], [30.507716, 114.234469], [30.507671, 114.234436], [30.507624, 114.234406], [30.507579, 114.234377], [30.507536, 114.234347], [30.507495, 114.234318], [30.507454, 114.234291], [30.507392, 114.234241], [30.507378, 114.234185], [30.507375, 114.234196], [30.507442, 114.23416], [30.507467, 114.234134], [30.507493, 114.234081], [30.507513, 114.234033]]}]};
+const waypoints = DATA.waypoints, segments = DATA.segments,
+      dayMarkers = DATA.dayMarkers, daySegments = DATA.daySegments, ROUTE_LINES = DATA.ROUTE_LINES;
+const NDAYS = Object.keys(dayMarkers).length;
+const colors = {all:'#1f7ae0'}; for(let i=1;i<=NDAYS;i++) colors[i]=['#1f7ae0','#1c9d5b','#d98a00','#8b5cf6','#d2453b','#0ea5a5','#c2410c','#4f46e5','#0a4d8c','#7c3aed'][(i-1)%10];
+function fmtMin(m){ m=Math.round(m); return m>=60 ? Math.floor(m/60)+'时'+String(m%60).padStart(2,'0')+'分' : m+'分钟'; }
+
+let currentDay='all', compatMode=false, visibleSegIdx=[], polylines=[], markers=[];
+const map = new TMap.Map(document.getElementById('map'), { center: new TMap.LatLng(waypoints[0].lat, waypoints[0].lng), zoom: 13, showControl:false });
+const compatSvg = document.getElementById('compat');
+const hasGL2 = (()=>{ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')); }catch(e){ return false; } })();
+if(!hasGL2) compatMode = true;
+
+// 轨迹线（每段一条，按天配色）
+ROUTE_LINES.forEach(rec => {
+  const path = rec.pts.map(p => new TMap.LatLng(p[0], p[1]));
+  const pl = new TMap.MultiPolyline({ map, styles: {
+    'line': new TMap.PolylineStyle({ color: colors[segments[rec.i].day] || '#1f7ae0', width: 5, lineCap:'round' })
+  }, style:'line', path });
+  polylines.push(pl);
+});
+// 站点标记
+markers = waypoints.map(wp => new TMap.MultiMarker({ map, styles: {
+  'mk': new TMap.MarkerStyle({ width: 26, height: 36, color: colors[wp.day] || '#1f7ae0', label: { content: String(wp.id+1), color:'#fff', size: 13, offset:{x:0,y:2} } })
+}, style:'mk', position: new TMap.LatLng(wp.lat, wp.lng), properties: wp }));
+
+const info = new TMap.InfoWindow({ map, position: new TMap.LatLng(waypoints[0].lat, waypoints[0].lng), content:'', offset:{x:0,y:-24} });
+info.close();
+markers.forEach(mk => mk.on('click', e => {
+  const p = (e.geometry && e.geometry.properties) || {};
+  info.setPosition(e.geometry ? e.geometry.position : null);
+  info.setContent('<b>'+(p.name||'')+'</b><br>D'+(p.day||'')+' · '+(p.note||''));
+  info.open();
+}));
+
+function showDay(d){
+  currentDay = d;
+  let segs = d==='all' ? segments.map((_,i)=>i) : daySegments[d];
+  let mks  = d==='all' ? waypoints.map(wp=>wp.id) : dayMarkers[d];
+  visibleSegIdx = segs.slice();
+  polylines.forEach((pl,i)=>pl.setMap(!compatMode && segs.includes(i) ? map : null));
+  markers.forEach((mk,i)=>mk.setMap(mks.includes(i) ? map : null));
+
+  const box = document.getElementById('seglines');
+  if(segs.length===0){
+    box.innerHTML = '当日无跨站移动。';
+  } else {
+    let totalKm=0,totalMin=0,rows='';
+    segs.forEach(i=>{ const s=segments[i]; totalKm+=s.km; totalMin+=s.min;
+      rows += '<div class="segrow"><span class="nm">'+waypoints[s.a].name+' → '+waypoints[s.b].name+
+        '</span><span class="mt">'+s.km+'km · '+fmtMin(s.min)+'</span></div>'; });
+    box.innerHTML = '<h4>'+(d==='all'?'全程':'D'+d)+' 路段（轨迹实测）</h4>'+rows+
+      '<div class="segrow" style="border-top:2px solid #cfe0f5;margin-top:4px"><span class="nm">合计</span>'+
+      '<span class="mt">'+totalKm.toFixed(1)+'km · '+fmtMin(totalMin)+'</span></div>';
+  }
+  const pts = [];
+  mks.forEach(id=>pts.push(new TMap.LatLng(waypoints[id].lat, waypoints[id].lng)));
+  if(pts.length===1){ map.setCenter(pts[0]); map.setZoom(14); }
+  else if(pts.length){
+    let minLat=90,maxLat=-90,minLng=180,maxLng=-180;
+    pts.forEach(q=>{ minLat=Math.min(minLat,q.lat); maxLat=Math.max(maxLat,q.lat);
+      minLng=Math.min(minLng,q.lng); maxLng=Math.max(maxLng,q.lng); });
+    const bounds = new TMap.LatLngBounds(new TMap.LatLng(minLat,minLng), new TMap.LatLng(maxLat,maxLng));
+    try{ map.fitBounds(bounds,{padding:60}); }catch(err){ map.setCenter(pts[Math.floor(pts.length/2)]); map.setZoom(13); }
+  }
+  updateCompat(); updateDiag();
+}
+
+function updateCompat(){
+  if(!compatMode){ compatSvg.style.display='none'; return; }
+  compatSvg.style.display='block';
+  const w=compatSvg.clientWidth||1000, h=compatSvg.clientHeight||460;
+  compatSvg.setAttribute('viewBox','0 0 '+w+' '+h);
+  if(typeof map.projectToContainer !== 'function') return;
+  let html='';
+  visibleSegIdx.forEach(i=>{
+    const rec = ROUTE_LINES.find(r=>r.i===i); if(!rec) return;
+    let dPath='';
+    rec.pts.forEach((p,k)=>{ const pt=map.projectToContainer(new TMap.LatLng(p[0],p[1]));
+      dPath += (k?'L':'M')+pt.x.toFixed(1)+','+pt.y.toFixed(1); });
+    html += '<path d="'+dPath+'" fill="none" stroke="'+(colors[segments[i].day]||'#1f7ae0')+
+      '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  });
+  compatSvg.innerHTML = html;
+}
+function updateDiag(){
+  const el=document.getElementById('diag'); if(!el) return;
+  el.textContent = '地图自检：TMap '+(typeof TMap==='object'?'已加载':'未加载')+
+    ' · WebGL2 '+(hasGL2?'支持':'不支持（已自动启用兼容模式）')+
+    ' · 轨迹 '+ROUTE_LINES.length+' 段 / '+ROUTE_LINES.reduce((n,r)=>n+r.pts.length,0)+' 点'+
+    ' · 绘制模式：'+(compatMode?'兼容（SVG 覆盖层）':'原生渲染');
+}
+setInterval(function(){ if(compatMode) updateCompat(); },150);
+
+// day buttons
+const bar=document.getElementById('daybar');
+const labels=[['all','全程']]; for(let i=1;i<=NDAYS;i++) labels.push([i,'D'+i]);
+labels.forEach(([d,t])=>{
+  const b=document.createElement('button'); b.textContent=t; b.dataset.d=d;
+  b.onclick=()=>{ document.querySelectorAll('#daybar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); showDay(d); };
+  bar.appendChild(b);
+});
+const cbtn=document.createElement('button');
+cbtn.textContent='兼容模式';
+cbtn.title='若底图正常但轨迹不显示（内嵌内核常缺 WebGL2），点此切换 SVG 兼容绘制';
+cbtn.onclick=()=>{ compatMode=!compatMode; cbtn.classList.toggle('on',compatMode); showDay(currentDay); };
+if(compatMode) cbtn.classList.add('on');
+bar.appendChild(cbtn);
+document.querySelector('#daybar button').classList.add('on');
+
+// 行程时间轴（按天分组表格）
+const daySec=document.getElementById('daySections');
+for(let d=1; d<=NDAYS; d++){
+  const wps = waypoints.filter(w=>w.day===d);
+  if(!wps.length) continue;
+  const segs = daySegments[d]||[];
+  const km = segs.reduce((n,i)=>n+segments[i].km,0);
+  const mn = segs.reduce((n,i)=>n+segments[i].min,0);
+  const box=document.createElement('div'); box.className='day';
+  let rows = wps.map(w=>'<tr><td>D'+w.day+'</td><td>'+w.name+'</td><td>'+w.note+'</td></tr>').join('');
+  box.innerHTML = '<div class="dh"><span>D'+d+'</span><span class="meta">'+wps.length+' 站 · '+
+    km.toFixed(1)+'km · '+fmtMin(mn)+'</span></div>'+
+    '<table><tr><th>日</th><th>站点</th><th>备注</th></tr>'+rows+'</table>'+
+    '<div class="note">站点为 GPX 自动识别（停留簇/起点拐点终点降级），地名待补。</div>';
+  daySec.appendChild(box);
+}
+showDay('all');
+</script>
+</body>
+</html>

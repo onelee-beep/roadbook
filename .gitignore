@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+
+# 数据与本地杂物
+*.db
+.workbuddy/
+webapp/_dev_books/
+webapp/_dev_books/**

@@ -1,0 +1,22 @@
+# roadbook 本地开发环境（WSL2 Docker）— 照万卷书/万里路标准
+# 用法：wsl -d Ubuntu22 --exec bash -lc "cd /mnt/f/Products/roadbook/webapp && docker compose -f docker-compose.dev.yml up -d"
+# 端口：宿主 9307 -> 容器 8767（NAS 线上同容器端口，宿主端口顺延万卷书 9304 / OTab 9305 / 万里路 9306 之后）
+# 库：routes.db 走 F:\DevDB\roadbook 整目录挂载（sqlite 安全），留存书走项目内 _dev_books
+services:
+  roadbook-dev:
+    build: .
+    image: roadbook-dev:local
+    container_name: roadbook-dev
+    ports:
+      - "9307:8767"
+    environment:
+      ROADBOOK_PORT: "8767"
+      ROADBOOK_BOOKS: /data/books
+      ROADBOOK_DB: /data/db/routes.db
+    volumes:
+      - ./generator.py:/app/generator.py:ro
+      - ./server.py:/app/server.py:ro
+      - ./static:/app/static:ro
+      - /mnt/f/Products/roadbook/webapp/_dev_books:/data/books
+      - /mnt/f/DevDB/roadbook:/data/db
+    restart: unless-stopped

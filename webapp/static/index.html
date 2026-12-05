@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路书工坊 · Roadbook Studio</title>
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=KTZBZ-ZV566-66VSM-MQTT4-UOBJ3-KPFD4"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1f2733; --sub:#5b6675; --line:#e6e9ef;
+    --brand:#1f7ae0; --brand2:#0a4d8c; --ok:#1c9d5b; --est:#d98a00; --soft:#eef4fc; --bad:#d2453b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;font-size:15px}
+  header{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff;padding:26px 20px}
+  header h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px}
+  header p{margin:0;opacity:.92;font-size:13.5px}
+  .wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+  .tabs{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--sub);padding:9px 18px;
+    border-radius:22px;cursor:pointer;font-size:14.5px;font-weight:600;transition:.15s}
+  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;display:none}
+  section.card.show{display:block}
+  section.card h2{margin:0 0 12px;font-size:18px;color:var(--brand2);border-left:4px solid var(--brand);padding-left:10px}
+  label{font-size:13.5px;color:var(--sub);display:block;margin:10px 0 4px}
+  input[type=text],input[type=date],select,input[type=number]{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;background:#fff}
+  input:focus,select:focus{outline:none;border-color:var(--brand)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:150px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:700;
+    cursor:pointer;background:var(--brand);color:#fff;transition:.15s}
+  .btn:hover{background:var(--brand2)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn.mini{padding:4px 10px;font-size:12.5px;border-radius:7px;font-weight:600}
+  .btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;color:var(--sub);
+    cursor:pointer;transition:.15s}
+  .drop.on{border-color:var(--brand);background:var(--soft)}
+  .drop b{color:var(--brand2)}
+  .msg{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;display:none}
+  .msg.ok{display:block;background:#e9f7ef;color:#116a3d;border:1px solid #bfe6cf}
+  .msg.err{display:block;background:#fdeeee;color:#8f2320;border:1px solid #f2c4c2}
+  .msg.busy{display:block;background:var(--soft);color:var(--brand2);border:1px solid #cfe0f5}
+  #pickmap{height:420px;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+  .wps{margin-top:12px}
+  .wp{display:flex;gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--line);
+    border-radius:10px;margin:6px 0;background:#fff;flex-wrap:wrap}
+  .wp .no{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex:none}
+  .wp input{padding:6px 9px;font-size:13.5px}
+  .wp .nm{flex:2;min-width:110px}
+  .wp .nt{flex:3;min-width:140px}
+  .wp .dy{width:56px;flex:none}
+  .wp .ni{width:64px;flex:none}
+  .wp .co{flex:none;width:150px;font-size:11.5px;color:var(--sub);font-family:Consolas,monospace}
+  .wp .ops{flex:none;display:flex;gap:4px}
+  table.books{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.books th,table.books td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+  table.books th{background:#f2f6fc;color:var(--brand2);white-space:nowrap}
+  table.books td .act{display:flex;gap:6px;flex-wrap:wrap}
+  .hint{font-size:12.5px;color:var(--sub);margin-top:8px}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+  .badge.gpx{background:#e9f7ef;color:#116a3d}
+  .badge.wp{background:#eef4fc;color:#0a4d8c}
+  .badge.route{background:#f3eafd;color:#6b21a8}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub)}
+  .chk input{width:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>路书工坊</h1>
+  <p>GPX 导入 · 地图打点 · 路线管理（万里路式 · 持久路线）· 产出单文件离线路书（Stripe 版式 · 腾讯地图）</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button id="t-gpx" class="on">① GPX 导入</button>
+    <button id="t-wp">② 地图打点</button>
+    <button id="t-route">③ 站点路书</button>
+    <button id="t-books">④ 已生成路书</button>
+  </div>
+
+  <!-- 模式 A：GPX -->
+  <section class="card show" id="c-gpx">
+    <h2>GPX 轨迹 → 路书</h2>
+    <div class="drop" id="drop">点击选择或把 <b>.gpx 文件</b> 拖到这里</div>
+    <input type="file" id="gpxfile" accept=".gpx,.xml" style="display:none">
+    <div class="row">
+      <div><label>路书标题（留空取轨迹名）</label><input type="text" id="gtitle" placeholder="如：青甘大环线 · 路书"></div>
+      <div><label>方式</label><select id="gmode"><option value="ride">骑行</option><option value="hike">徒步</option><option value="drive">自驾</option></select></div>
+    </div>
+    <div class="hint">自动识别：停留 ≥20 分钟的簇 = 站点（短途自动降级为起点/拐点/终点）；间隔 >4 小时自动切天；轨迹本身即路线真线。</div>
+    <p><button class="btn" id="gobtn" style="margin-top:12px">生成路书</button></p>
+    <div class="msg" id="gmsg"></div>
+  </section>
+
+  <!-- 模式 B：打点 -->
+  <section class="card" id="c-wp">
+    <h2>地图打点 → 路书</h2>
+    <div class="row">
+      <div><label>路书标题</label><input type="text" id="wtitle" placeholder="如：武汉两日游"></div>
+      <div><label>方式</label><select id="wmode"><option value="drive">自驾</option><option value="ride">骑行</option><option value="hike">徒步</option></select></div>
+      <div><label>日期</label><input type="date" id="wdate"></div>
+    </div>
+    <label style="margin-top:14px">在地图上点击添加途经点（先下方→后上方为行程顺序，序号即站点号）</label>
+    <div id="pickmap"></div>
+    <div class="hint">站间路线由腾讯路线规划 API 抓真实几何（自驾/徒步/骑行），失败段自动退化为直线。</div>
+    <div class="wps" id="wplist"></div>
+    <p><button class="btn" id="wobtn">按途经点生成路书</button>
+       <button class="btn ghost" id="wclear" style="margin-left:8px">清空全部</button></p>
+    <div class="msg" id="wmsg"></div>
+  </section>
+
+  <!-- 模式 C：路线管理（万里路式 · v1.2 持久路线） -->
+  <section class="card" id="c-route">
+    <h2>路线管理 · 万里路式</h2>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:3"><label>已存路线（服务端 routes.db）</label><select id="rsel"></select></div>
+      <div style="flex:none"><label>&nbsp;</label><button class="btn ghost" id="rnew">＋ 新建</button></div>
+      <div style="flex:none"><label>&nbsp;</label><button class="btn danger" id="rdel">删除此路线</button></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label>路线名称</label><input type="text" id="rtitle" placeholder="如：青甘大环线"></div>
+      <div><label>方式</label><select id="rmode"><option value="drive">自驾</option><option value="ride">骑行</option><option value="hike">徒步</option></select></div>
+      <div><label>城市 / 区域</label><input type="text" id="rcity" placeholder="如：青海 · 甘肃"></div>
+      <div><label>颜色</label><select id="rcolor"></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label>状态</label><select id="rstatus"><option value="plan">规划中</option><option value="done">已走过</option></select></div>
+      <div style="flex:3"><label>路线备注（可空）</label><input type="text" id="rnote" placeholder="如：西宁出发的经典环线，7–8 天"></div>
+      <div style="flex:none;align-self:flex-end;padding-bottom:8px"><label class="chk"><input type="checkbox" id="rclosed"> 环线闭合（末站连回首站）</label></div>
+    </div>
+    <label style="margin-top:14px">地图点击添加站点（按行程顺序）；「住几晚」决定成书第几天（= 1 + 前面各站晚数之和）</label>
+    <div id="rmap"></div>
+    <div class="hint">路线保存进服务端 sqlite，站点编辑后随时回来改；站间几何走腾讯路线规划 API，算过即缓存（站点不变不重算），失败段自动退化直线。照片吸附按 2026-12-01 裁定永久不做（路书无照片库）。</div>
+    <div class="wps" id="rwplist"></div>
+    <p><button class="btn" id="rsave">保存路线</button>
+       <button class="btn ghost" id="rgen" style="margin-left:8px">由此路线生成路书</button>
+       <input type="date" id="rdate" style="width:auto;margin-left:10px" title="出发日期（成书用，可空）"></p>
+    <div class="msg" id="rmsg"></div>
+  </section>
+
+  <!-- 列表 -->
+  <section class="card" id="c-books">
+    <h2>已生成路书（服务端留存）</h2>
+    <div id="booklist">加载中…</div>
+  </section>
+
+  <footer>路书工坊 v1.2 · roadbook 产品线 · NAS 自托管</footer>
+</div>
+
+<script>
+// ---- tabs ----
+const TABS = [["t-gpx","c-gpx"],["t-wp","c-wp"],["t-route","c-route"],["t-books","c-books"]];
+TABS.forEach(([tid,cid])=>{
+  document.getElementById(tid).onclick = ()=>{
+    TABS.forEach(([t,c])=>{ document.getElementById(t).classList.toggle('on',t===tid);
+      document.getElementById(c).classList.toggle('show',c===cid); });
+    if(tid==='t-books') loadBooks();
+    if(tid==='t-route') loadRoutes();
+    if(tid==='t-wp' && map) setTimeout(()=>{ map.resize && map.resize(); drawMarkers(); },60);
+    if(tid==='t-route' && rmap) setTimeout(()=>{ rmap.resize && rmap.resize(); drawRMarkers(); },60);
+  };
+});
+function msg(id, cls, txt){ const el=document.getElementById(id); el.className='msg '+cls;
+  el.innerHTML = cls==='busy' ? txt : (cls==='ok' ? '✅ '+txt : '❌ '+txt); }
+
+// ---- 模式 A：GPX ----
+const drop=document.getElementById('drop'), fin=document.getElementById('gpxfile');
+let gpxData=null, gpxName='';
+drop.onclick=()=>fin.click();
+fin.onchange=()=>{ if(fin.files[0]) pick(fin.files[0]); };
+drop.ondragover=e=>{ e.preventDefault(); drop.classList.add('on'); };
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{ e.preventDefault(); drop.classList.remove('on');
+  if(e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); };
+function pick(f){ if(!/\.(gpx|xml)$/i.test(f.name)){ msg('gmsg','err','请选择 .gpx 或 .xml 文件'); return; }
+  gpxName=f.name; const r=new FileReader(); r.onload=()=>{ gpxData=r.result;
+    drop.innerHTML='已选：<b>'+f.name+'</b>（'+(f.size/1024).toFixed(1)+' KB）· 点击可重选'; };
+  r.readAsArrayBuffer(f); }
+document.getElementById('gobtn').onclick=async ()=>{
+  if(!gpxData){ msg('gmsg','err','请先选择 GPX 文件'); return; }
+  msg('gmsg','busy','⏳ 解析轨迹并生成中…');
+  const q=new URLSearchParams({title:document.getElementById('gtitle').value.trim(),
+    mode:document.getElementById('gmode').value});
+  try{
+    const r=await fetch('/api/gpx?'+q,{method:'POST',body:gpxData});
+    const j=await r.json();
+    if(j.ok){ msg('gmsg','ok','生成成功：<a href="'+j.url+'" target="_blank">点此打开路书</a> · 站点 '+
+      j.book.stations+' · '+j.book.km+'km · '+j.book.days+' 天');
+      drop.innerHTML='点击选择或把 <b>.gpx 文件</b> 拖到这里'; gpxData=null; }
+    else msg('gmsg','err',j.error||'生成失败');
+  }catch(e){ msg('gmsg','err','请求失败：'+e.message); }
+};
+
+// ---- 模式 B：打点 ----
+let map=null, wps=[], markersGroup=null, seq=1;
+function initMap(){
+  map=new TMap.Map(document.getElementById('pickmap'),{center:new TMap.LatLng(30.5728,114.3052),zoom:11,showControl:true});
+  map.on('click',e=>{
+    wps.push({name:'途经点'+(seq++),lat:e.latlng.getLat().toFixed(6),lng:e.latlng.getLng().toFixed(6),note:'',day:currentMaxDay()});
+    renderWps();
+  });
+}
+function currentMaxDay(){ return wps.length ? Math.max(...wps.map(w=>+w.day||1)) : 1; }
+function renderWps(){
+  const box=document.getElementById('wplist'); box.innerHTML='';
+  wps.forEach((w,i)=>{
+    const d=document.createElement('div'); d.className='wp';
+    d.innerHTML='<span class="no">'+(i+1)+'</span>'+
+      '<input class="nm" value="'+esc(w.name)+'" placeholder="站点名">'+
+      '<input class="nt" value="'+esc(w.note)+'" placeholder="备注（可选）">'+
+      '<input class="dy" type="number" min="1" value="'+w.day+'" title="第几天">'+
+      '<span class="co">'+w.lat+', '+w.lng+'</span>'+
+      '<span class="ops"><button class="btn ghost mini" data-a="up">↑</button>'+
+      '<button class="btn ghost mini" data-a="dn">↓</button>'+
+      '<button class="btn danger mini" data-a="del">删</button></span>';
+    d.querySelector('.nm').onchange=e=>{ w.name=e.target.value; };
+    d.querySelector('.nt').onchange=e=>{ w.note=e.target.value; };
+    d.querySelector('.dy').onchange=e=>{ w.day=Math.max(1,+e.target.value||1); };
+    d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a;
+      if(a==='del') wps.splice(i,1);
+      if(a==='up'&&i>0) [wps[i-1],wps[i]]=[wps[i],wps[i-1]];
+      if(a==='dn'&&i<wps.length-1) [wps[i+1],wps[i]]=[wps[i],wps[i+1]];
+      renderWps();
+    });
+    box.appendChild(d);
+  });
+  drawMarkers();
+}
+function drawMarkers(){
+  if(!map) return;
+  if(markersGroup){ markersGroup.setMap(null); markersGroup=null; }
+  if(!wps.length) return;
+  markersGroup=new TMap.MultiMarker({map, geometries: wps.map((w,i)=>({
+    id:i, position:new TMap.LatLng(+w.lat,+w.lng),
+    styleId:'mk'+((+w.day-1)%5), properties:{label:String(i+1)}
+  }))});
+}
+document.getElementById('wclear').onclick=()=>{ wps=[]; renderWps(); };
+document.getElementById('wobtn').onclick=async ()=>{
+  if(wps.length<2){ msg('wmsg','err','至少需要 2 个途经点'); return; }
+  msg('wmsg','busy','⏳ 抓取站间路线并生成中…');
+  const body={title:document.getElementById('wtitle').value.trim()||'未命名路书',
+    mode:document.getElementById('wmode').value,
+    date:document.getElementById('wdate').value,
+    waypoints:wps.map(w=>({name:w.name,lat:+w.lat,lng:+w.lng,note:w.note,day:+w.day||1}))};
+  try{
+    const r=await fetch('/api/waypoints',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.ok){ msg('wmsg','ok','生成成功：<a href="'+j.url+'" target="_blank">点此打开路书</a> · '+
+      j.book.stations+' 站 · '+j.book.km+'km'); loadBooks(); }
+    else msg('wmsg','err',j.error||'生成失败');
+  }catch(e){ msg('wmsg','err','请求失败：'+e.message); }
+};
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+// ---- 模式 C：路线管理（v1.2 · 万里路式持久路线） ----
+let rmap=null, rstops=[], rmarkers=null, rline=null, rseq=1, curRid=null, rlist=[];
+const RCOLORS=['#5B91FF','#1c9d5b','#d98a00','#8b5cf6','#d2453b','#0ea5a5'];
+(function(){ const sel=document.getElementById('rcolor');
+  RCOLORS.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }); })();
+
+function initRMap(){
+  rmap=new TMap.Map(document.getElementById('rmap'),{center:new TMap.LatLng(30.5728,114.3052),zoom:11,showControl:true});
+  rmap.on('click',e=>{
+    rstops.push({name:'站点'+(rseq++),lat:e.latlng.getLat().toFixed(6),lng:e.latlng.getLng().toFixed(6),
+                 note:'',nights:0});
+    renderRStops();
+  });
+}
+async function loadRoutes(){
+  try{
+    const j=await (await fetch('/api/routes')).json();
+    rlist=j.routes||[];
+    const sel=document.getElementById('rsel');
+    sel.innerHTML='<option value="">— 新建路线 —</option>'+rlist.map(r=>
+      '<option value="'+r.id+'"'+(r.id===curRid?' selected':'')+'>'+esc(r.name)+
+      '（'+r.stop_count+'站 · '+(r.closed?'环线':'开放')+' · '+
+      (r.status==='done'?'已走过':'规划中')+(r.duration_min!=null?' · '+fmtMinR(r.duration_min):'')+'）</option>').join('');
+  }catch(e){}
+}
+function fmtMinR(m){ m=Math.round(m); return m>=60 ? Math.floor(m/60)+'时'+String(m%60).padStart(2,'0')+'分' : m+'分'; }
+function fillRoute(r){
+  curRid=r?r.id:null;
+  document.getElementById('rtitle').value=r?r.name:'';
+  document.getElementById('rmode').value=r?r.mode:'drive';
+  document.getElementById('rcity').value=r?(r.city||''):'';
+  document.getElementById('rcolor').value=r?(r.color||RCOLORS[0]):RCOLORS[0];
+  document.getElementById('rstatus').value=r?r.status:'plan';
+  document.getElementById('rnote').value=r?(r.note||''):'';
+  document.getElementById('rclosed').checked=r?!!r.closed:false;
+  if(r){
+    fetch('/api/routes/'+r.id).then(res=>res.json()).then(d=>{
+      if(d.error){ msg('rmsg','err',d.error); return; }
+      rstops=(d.stops||[]).map(s=>({name:s.name,lat:String(s.lat),lng:String(s.lng),
+                                    note:s.note||'',nights:s.nights||0}));
+      rseq=rstops.length+1;
+      renderRStops();
+      drawRLine(d.line||[]);
+      msg('rmsg','ok','已载入「'+esc(d.name)+'」· '+(d.geo_src==='straight'?'几何未缓存（保存时将现算）':'几何已缓存')+
+        ' · '+(d.length_m/1000).toFixed(1)+'km'+(d.duration_min!=null?' · '+fmtMinR(d.duration_min):''));
+    }).catch(e=>msg('rmsg','err','载入失败：'+e.message));
+  } else {
+    rstops=[]; rseq=1; renderRStops(); drawRLine([]);
+  }
+}
+function renderRStops(){
+  const box=document.getElementById('rwplist'); box.innerHTML='';
+  rstops.forEach((w,i)=>{
+    const d=document.createElement('div'); d.className='wp';
+    d.innerHTML='<span class="no">'+(i+1)+'</span>'+
+      '<input class="nm" value="'+esc(w.name)+'" placeholder="站点名">'+
+      '<input class="nt" value="'+esc(w.note)+'" placeholder="备注（可选）">'+
+      '<input class="ni" type="number" min="0" value="'+(w.nights||0)+'" title="住几晚">'+
+      '<span class="co">'+w.lat+', '+w.lng+'</span>'+
+      '<span class="ops"><button class="btn ghost mini" data-a="up">↑</button>'+
+      '<button class="btn ghost mini" data-a="dn">↓</button>'+
+      '<button class="btn danger mini" data-a="del">删</button></span>';
+    d.querySelector('.nm').onchange=e=>{ w.name=e.target.value; };
+    d.querySelector('.nt').onchange=e=>{ w.note=e.target.value; };
+    d.querySelector('.ni').onchange=e=>{ w.nights=Math.max(0,+e.target.value||0); };
+    d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a;
+      if(a==='del') rstops.splice(i,1);
+      if(a==='up'&&i>0) [rstops[i-1],rstops[i]]=[rstops[i],rstops[i-1]];
+      if(a==='dn'&&i<rstops.length-1) [rstops[i+1],rstops[i]]=[rstops[i],rstops[i+1]];
+      renderRStops();
+    });
+    box.appendChild(d);
+  });
+  drawRMarkers();
+}
+function drawRMarkers(){
+  if(!rmap) return;
+  if(rmarkers){ rmarkers.setMap(null); rmarkers=null; }
+  if(!rstops.length) return;
+  rmarkers=new TMap.MultiMarker({map:rmap, geometries:rstops.map((w,i)=>({
+    id:i, position:new TMap.LatLng(+w.lat,+w.lng),
+    styleId:'mk'+((+w.nights||0)%5), properties:{label:String(i+1)}
+  }))});
+}
+function drawRLine(line){
+  if(!rmap) return;
+  if(rline){ rline.setMap(null); rline=null; }
+  if(!line || line.length<2) return;
+  const color=document.getElementById('rcolor').value||RCOLORS[0];
+  rline=new TMap.MultiPolyline({ map:rmap, styles:{
+    'rl': new TMap.PolylineStyle({ color: color, width: 5, lineCap:'round' })
+  }, style:'rl', path: line.map(p=>new TMap.LatLng(p[0],p[1])) });
+}
+function rPayload(){
+  return {action: curRid?'update':'create', id: curRid||0,
+    name:document.getElementById('rtitle').value.trim(),
+    mode:document.getElementById('rmode').value,
+    city:document.getElementById('rcity').value.trim(),
+    color:document.getElementById('rcolor').value,
+    status:document.getElementById('rstatus').value,
+    note:document.getElementById('rnote').value.trim(),
+    closed:document.getElementById('rclosed').checked,
+    stops:rstops.map(w=>({name:w.name,lat:+w.lat,lng:+w.lng,note:w.note,nights:+w.nights||0}))};
+}
+async function saveRoute(silent){
+  if(rstops.length<2){ msg('rmsg','err','至少需要 2 个站点'); return null; }
+  if(!rPayload().name){ msg('rmsg','err','请输入路线名称'); return null; }
+  try{
+    const r=await fetch('/api/routes',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(rPayload())});
+    const j=await r.json();
+    if(j.ok){ curRid=j.id; await loadRoutes();
+      if(!silent) msg('rmsg','ok','路线已保存（几何已缓存）· 编号 #'+j.id);
+      return j.id; }
+    msg('rmsg','err',j.error||'保存失败'); return null;
+  }catch(e){ msg('rmsg','err','请求失败：'+e.message); return null; }
+}
+document.getElementById('rnew').onclick=()=>{ fillRoute(null); msg('rmsg','ok','新建模式：起名 + 地图点站 + 保存'); };
+document.getElementById('rdel').onclick=async ()=>{
+  if(!curRid){ msg('rmsg','err','当前没有选中已存路线'); return; }
+  if(!confirm('确定删除此路线及其全部站点？')) return;
+  await fetch('/api/routes',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'delete',id:curRid})});
+  fillRoute(null); await loadRoutes(); msg('rmsg','ok','路线已删除');
+};
+document.getElementById('rsel').onchange=e=>{
+  const id=+e.target.value; fillRoute(rlist.find(r=>r.id===id)||null);
+};
+document.getElementById('rsave').onclick=()=>saveRoute(false);
+document.getElementById('rgen').onclick=async ()=>{
+  const id=curRid||await saveRoute(true);
+  if(!id) return;
+  msg('rmsg','busy','⏳ 由已存路线生成路书中…');
+  const body={date:document.getElementById('rdate').value};
+  try{
+    const r=await fetch('/api/routes/'+id+'/book',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.ok){ msg('rmsg','ok','生成成功：<a href="'+j.url+'" target="_blank">点此打开路书</a> · '+
+      j.book.stations+' 站 · '+j.book.km+'km · '+j.book.days+' 天 · '+
+      (j.book.closed?'环线':'开放')+' · '+(j.book.status==='done'?'已走过':'规划中')); loadBooks(); }
+    else msg('rmsg','err',j.error||'生成失败');
+  }catch(e){ msg('rmsg','err','请求失败：'+e.message); }
+};
+
+// ---- 列表 ----
+async function loadBooks(){
+  const box=document.getElementById('booklist');
+  try{
+    const j=await (await fetch('/api/books')).json();
+    if(!j.books.length){ box.innerHTML='<div class="hint">还没有生成过路书。</div>'; return; }
+    const modeTxt={ride:'骑行',hike:'徒步',drive:'自驾'};
+    let rows=j.books.map(b=>'<tr><td><a href="/books/'+b.id+'.html" target="_blank">'+esc(b.title)+'</a>'+
+      '<br><span class="badge '+(b.src||'wp')+'">'+(b.src==='gpx'?'GPX 导入':b.src==='route'?'站点路书':'地图打点')+'</span>'+
+      (b.src==='route'?'<br><span class="hint">'+(b.closed?'环线':'开放')+' · '+(b.status==='done'?'已走过':'规划中')+'</span>':'')+'</td>'+
+      '<td>'+(modeTxt[b.mode]||b.mode)+'</td><td>'+b.km+' km</td><td>'+b.stations+' 站 / '+b.days+' 天</td>'+
+      '<td>'+b.created+'</td>'+
+      '<td><div class="act"><a class="btn ghost mini" href="/books/'+b.id+'.html" target="_blank">打开</a>'+
+      (b.has_gpx?'<a class="btn ghost mini" href="/books/'+b.id+'.gpx">GPX</a>':'')+
+      '<button class="btn danger mini" data-del="'+b.id+'">删除</button></div></td></tr>').join('');
+    box.innerHTML='<table class="books"><tr><th>标题</th><th>方式</th><th>里程</th><th>规模</th><th>生成时间</th><th>操作</th></tr>'+rows+'</table>';
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async ()=>{
+      if(!confirm('确定删除这份路书？')) return;
+      await fetch('/api/books/'+b.dataset.del,{method:'DELETE'}); loadBooks();
+    });
+  }catch(e){ box.innerHTML='<div class="msg err">列表加载失败：'+e.message+'</div>'; }
+}
+
+// ---- 启动 ----
+window.addEventListener('load', ()=>{
+  if(typeof TMap==='object'){ initMap(); initRMap(); }
+  renderWps(); renderRStops(); loadRoutes();
+});
+</script>
+</body>
+</html>
